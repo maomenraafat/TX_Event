@@ -1,12 +1,22 @@
 "use client";
 
-import { useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { ActionButton } from "../components/action-button";
 import { EventStatusBadge } from "../components/event-status-badge";
 import { useGlobalPageSearch } from "../components/toolbar-search";
 import type { EventStatus } from "../lib/design-tokens";
 
 type Profile = { initials: string; name: string; role: "Mentor" | "Speaker" | "Exhibitor"; title: string; company: string; sessions: number; content: "EN · AR" | "EN only" | "AR only"; status: EventStatus; edited: string };
+
+type Exhibitor = { initials: string; name: string; type: "Sponsor" | "Exhibitor" | "Investor partner"; category: string; booth: string; contacts: number; content: Profile["content"]; status: EventStatus };
+const initialExhibitors: Exhibitor[] = [
+  { initials: "PL", name: "PayLink", type: "Sponsor", category: "Gold", booth: "B-12", contacts: 3, content: "EN · AR", status: "published" },
+  { initials: "NA", name: "Nile AI", type: "Exhibitor", category: "AI & Data", booth: "A-04", contacts: 2, content: "EN · AR", status: "published" },
+  { initials: "DV", name: "Delta Ventures", type: "Investor partner", category: "—", booth: "—", contacts: 1, content: "EN only", status: "published" },
+  { initials: "GG", name: "GreenGrid", type: "Exhibitor", category: "Climate tech", booth: "C-07", contacts: 0, content: "EN · AR", status: "draft" },
+  { initials: "SL", name: "Souq Logistics", type: "Exhibitor", category: "Logistics", booth: "Unassigned", contacts: 1, content: "AR only", status: "draft" },
+];
 
 const initialProfiles: Profile[] = [
   { initials: "NS", name: "Nour Saleh", role: "Mentor", title: "Partner", company: "Delta Ventures", sessions: 2, content: "EN · AR", status: "published", edited: "Omar K. · 1 h" },
@@ -65,11 +75,13 @@ function Modal({ onClose, onSave }: { onClose: () => void; onSave: (profile: Pro
 
 const modalLabel = { display: "grid", gap: 7, marginTop: 14, color: "#36405a", fontSize: 13, fontWeight: 700, lineHeight: "18px" } as const;
 const modalInput = { boxSizing: "border-box" as const, width: "100%", height: 42, border: "1px solid #c2cad6", borderRadius: 10, background: "#fff", padding: "0 12px", color: "#101828", fontFamily: "inherit", fontSize: 14, fontWeight: 400 };
-const modalCancel = { height: 40, border: 0, background: "transparent", padding: "0 12px", color: "#4a7a07", fontFamily: "inherit", fontSize: 13, fontWeight: 700, cursor: "pointer" } as const;
+const modalCancel = { height: 40, border: 0, background: "transparent", padding: "0 12px", color: "#9A460E", fontFamily: "inherit", fontSize: 13, fontWeight: 700, cursor: "pointer" } as const;
 
 export default function SpeakersClient() {
+  const router = useRouter();
   const [profiles, setProfiles] = useState(initialProfiles);
-  const [section, setSection] = useState<"speakers" | "exhibitors" | "categories">("speakers");
+  const [exhibitors, setExhibitors] = useState(initialExhibitors);
+  const [section, setSection] = useState<"speakers" | "exhibitors" | "categories">("exhibitors");
   const [search, setSearch] = useState("");
   useGlobalPageSearch(setSearch);
   const [roleFilter, setRoleFilter] = useState("All");
@@ -78,7 +90,6 @@ export default function SpeakersClient() {
   const [page, setPage] = useState(1);
   const [notice, setNotice] = useState("");
   const [showModal, setShowModal] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
 
   const sectionProfiles = section === "exhibitors" ? profiles.filter((profile) => profile.role === "Exhibitor") : section === "categories" ? [] : profiles.filter((profile) => profile.role !== "Exhibitor");
   const filteredProfiles = useMemo(() => sectionProfiles.filter((profile) => {
@@ -89,8 +100,18 @@ export default function SpeakersClient() {
       && (languageFilter === "Any" || (languageFilter === "Has gaps" ? profile.content !== "EN · AR" : profile.content === "EN · AR"));
   }), [languageFilter, roleFilter, sectionProfiles, search, statusFilter]);
 
+  const filteredExhibitors = useMemo(() => exhibitors.filter((item) => {
+    const query = search.trim().toLowerCase();
+    return (!query || `${item.name} ${item.type} ${item.category} ${item.booth}`.toLowerCase().includes(query))
+      && (roleFilter === "All" || item.type === roleFilter)
+      && (statusFilter === "All" || item.status === statusFilter.toLowerCase())
+      && (languageFilter === "Any" || item.category === languageFilter);
+  }), [exhibitors, languageFilter, roleFilter, search, statusFilter]);
+
   const exportProfiles = () => {
-    const rows = [["Name", "Role", "Title", "Company", "Sessions", "Content", "Status", "Edited"], ...filteredProfiles.map((profile) => [profile.name, profile.role, profile.title, profile.company, profile.sessions, profile.content, profile.status, profile.edited])];
+    const rows = section === "exhibitors"
+      ? [["Company", "Type", "Category / tier", "Booth", "Contacts", "Content", "Status"], ...filteredExhibitors.map((item) => [item.name, item.type, item.category, item.booth, item.contacts, item.content, item.status])]
+      : [["Name", "Role", "Title", "Company", "Sessions", "Content", "Status", "Edited"], ...filteredProfiles.map((profile) => [profile.name, profile.role, profile.title, profile.company, profile.sessions, profile.content, profile.status, profile.edited])];
     const csv = rows.map((row) => row.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = "speakers-exhibitors.csv"; anchor.click(); URL.revokeObjectURL(url);
@@ -110,14 +131,13 @@ export default function SpeakersClient() {
         <p style={{ margin: 0, color: "#677189", fontSize: 14, lineHeight: "17px" }}>Published profiles appear in the attendee app and web (EV-002, EX-001). Bilingual with fallback (EV-004).</p>
       </div>
       <div style={{ display: "flex", flex: "0 0 auto", alignItems: "center", gap: 12 }}>
-        <input ref={fileInput} type="file" accept=".csv" hidden onChange={(event) => event.target.files?.[0] && setNotice(`Selected ${event.target.files[0].name}`)}/>
-        <ActionButton variant="secondary" icon={<UploadIcon/>} onClick={() => fileInput.current?.click()}>Import</ActionButton>
-        <ActionButton variant="primary" icon={<PlusIcon/>} onClick={() => setShowModal(true)}>{section === "exhibitors" ? "Add exhibitor" : "Add speaker"}</ActionButton>
+        <ActionButton variant="secondary" icon={<UploadIcon/>} onClick={() => router.push("/speakers/import")}>Import</ActionButton>
+        <ActionButton variant="primary" icon={<PlusIcon/>} onClick={() => setShowModal(true)}>{section === "exhibitors" ? "Add partner" : "Add speaker"}</ActionButton>
       </div>
     </header>
 
     <nav aria-label="Speaker and exhibitor sections" style={{ display: "flex", height: 36, alignItems: "stretch", gap: 20, overflowX: "auto", borderBottom: "1px solid #e3e8ef", margin: "10px 0 20px" }}>
-      {tabs.map((tab) => <button key={tab.id} type="button" aria-current={section === tab.id ? "page" : undefined} onClick={() => { setSection(tab.id); setPage(1); }} style={{ display: "inline-flex", height: 36, flex: "0 0 auto", alignItems: "center", gap: 8, border: 0, borderBottom: section === tab.id ? "2px solid #7cbc0e" : "2px solid transparent", background: "transparent", padding: "0 4px 8px", color: section === tab.id ? "#0b1f45" : "#677189", fontFamily: "inherit", fontSize: 14, fontWeight: 500, lineHeight: "22px", cursor: "pointer", whiteSpace: "nowrap" }}>
+      {tabs.map((tab) => <button key={tab.id} type="button" aria-current={section === tab.id ? "page" : undefined} onClick={() => { setSection(tab.id); setPage(1); setRoleFilter("All"); setStatusFilter("All"); setLanguageFilter("Any"); }} style={{ display: "inline-flex", height: 36, flex: "0 0 auto", alignItems: "center", gap: 8, border: 0, borderBottom: section === tab.id ? "2px solid #DB6714" : "2px solid transparent", background: "transparent", padding: "0 4px 8px", color: section === tab.id ? "#0b1f45" : "#677189", fontFamily: "inherit", fontSize: 14, fontWeight: 500, lineHeight: "22px", cursor: "pointer", whiteSpace: "nowrap" }}>
         {tab.label}{tab.count !== undefined && <small style={{ display: "grid", minWidth: 20, height: 20, placeItems: "center", borderRadius: 999, background: "#f0f3f7", padding: "0 5px", color: "#677189", fontSize: 11, lineHeight: "14px" }}>{tab.count}</small>}
       </button>)}
     </nav>
@@ -126,20 +146,33 @@ export default function SpeakersClient() {
 
     {section === "categories" ? <section style={{ ...panelStyle, minHeight: 220 }}><h2 style={{ margin: 0, color: "#101828", fontSize: 16, lineHeight: "19px" }}>Categories &amp; booths</h2><p style={{ color: "#677189", fontSize: 14 }}>Manage exhibitor categories and booth assignments for this event.</p><ActionButton variant="primary" onClick={() => setNotice("Category management is ready to connect to the event API.")}>Manage categories</ActionButton></section> : <section aria-label="Speaker and exhibitor list" style={{ overflow: "hidden", border: "1px solid #e3e8ef", borderRadius: 16, background: "#fff", boxShadow: "0 1px 3px rgba(15,23,41,.06)" }}>
       <div style={{ display: "flex", minHeight: 72, flexWrap: "wrap", alignItems: "center", gap: 10, borderBottom: "1px solid #e3e8ef", padding: "16px" }}>
-        <label style={{ boxSizing: "border-box", display: "flex", width: 302, maxWidth: "100%", height: 40, flex: "1 1 240px", alignItems: "center", gap: 10, borderRadius: 10, background: "#f0f3f7", padding: "0 12px", color: "#677189" }}><SearchIcon/><input aria-label="Search speakers by name or company" placeholder="Search speakers by name or company..." value={search} onChange={(event) => setSearch(event.target.value)} style={{ width: "100%", minWidth: 0, border: 0, outline: 0, background: "transparent", color: "#36405a", fontFamily: "inherit", fontSize: 13.5 }}/></label>
-        <select aria-label="Filter by role" value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)} style={{ ...selectStyle, width: 100 }}><option>All</option><option>Speaker</option><option>Mentor</option><option>Exhibitor</option></select>
+        <label style={{ boxSizing: "border-box", display: "flex", width: 302, maxWidth: "100%", height: 40, flex: "1 1 240px", alignItems: "center", gap: 10, borderRadius: 10, background: "#f0f3f7", padding: "0 12px", color: "#677189" }}><SearchIcon/><input aria-label={section === "exhibitors" ? "Search companies" : "Search speakers by name or company"} placeholder={section === "exhibitors" ? "Search companies..." : "Search speakers by name or company..."} value={search} onChange={(event) => setSearch(event.target.value)} style={{ width: "100%", minWidth: 0, border: 0, outline: 0, background: "transparent", color: "#36405a", fontFamily: "inherit", fontSize: 14 }}/></label>
+        <select aria-label={section === "exhibitors" ? "Filter by type" : "Filter by role"} value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)} style={{ ...selectStyle, width: section === "exhibitors" ? 100 : 100 }}><option value="All">{section === "exhibitors" ? "Type: All" : "Role: All"}</option>{(section === "exhibitors" ? ["Sponsor", "Exhibitor", "Investor partner"] : ["Speaker", "Mentor", "Exhibitor"]).map((item) => <option key={item}>{item}</option>)}</select>
         <select aria-label="Filter by status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} style={{ ...selectStyle, width: 100 }}><option>All</option><option>Published</option><option>Draft</option></select>
-        <select aria-label="Filter by language gaps" value={languageFilter} onChange={(event) => setLanguageFilter(event.target.value)} style={{ ...selectStyle, width: 150 }}><option value="Any">Language gaps: Any</option><option value="Has gaps">Has gaps</option><option value="No gaps">No gaps</option></select>
+        <select aria-label={section === "exhibitors" ? "Filter by category" : "Filter by language gaps"} value={languageFilter} onChange={(event) => setLanguageFilter(event.target.value)} style={{ ...selectStyle, width: 150 }}>{section === "exhibitors" ? <><option value="Any">Category: All</option>{[...new Set(exhibitors.map((item) => item.category).filter((category) => category !== "—"))].map((category) => <option key={category}>{category}</option>)}</> : <><option value="Any">Language gaps: Any</option><option value="Has gaps">Has gaps</option><option value="No gaps">No gaps</option></>}</select>
         <ActionButton variant="secondary" width={74} onClick={exportProfiles}>Export</ActionButton>
       </div>
 
+      {section === "exhibitors" ? <div style={{ overflowX: "auto" }}>
+        <div style={{ minWidth: 950 }}>
+          <div style={{ display: "grid", height: 42, gridTemplateColumns: "minmax(210px,1.35fr) minmax(120px,.8fr) minmax(140px,.9fr) 120px 80px 130px 110px 24px", alignItems: "center", borderBottom: "1px solid #e3e8ef", background: "#f7f9fb", padding: "0 16px", color: "#677189", fontSize: 11, fontWeight: 700, lineHeight: "16px", letterSpacing: ".06em" }}>
+            { ["COMPANY", "TYPE", "CATEGORY / TIER", "BOOTH", "CONTACTS", "CONTENT", "STATUS", ""].map((heading, index) => <span key={`${heading}-${index}`}>{heading}</span>)}
+          </div>
+          {filteredExhibitors.length ? filteredExhibitors.slice((page - 1) * 5, page * 5).map((item) => <div key={item.name} style={{ display: "grid", minHeight: 62, gridTemplateColumns: "minmax(210px,1.35fr) minmax(120px,.8fr) minmax(140px,.9fr) 120px 80px 130px 110px 24px", alignItems: "center", borderBottom: "1px solid #e3e8ef", padding: "0 16px", color: "#101828", fontSize: 14, lineHeight: "22px" }}>
+            <span style={{ display: "flex", minWidth: 0, alignItems: "center", gap: 10 }}><i style={{ display: "grid", width: 34, height: 34, flex: "0 0 34px", placeItems: "center", borderRadius: "50%", background: "#f0f3f7", color: "#182f63", fontSize: 13, fontStyle: "normal", fontWeight: 700, lineHeight: "18px" }}>{item.initials}</i><button type="button" onClick={() => router.push(`/speakers/partners/${encodeURIComponent(item.name.toLowerCase().replaceAll(" ", "-"))}/edit`)} style={{ overflow: "hidden", border: 0, background: "transparent", padding: 0, color: "#101828", font: "500 14px/22px var(--font-tajawal), sans-serif", textAlign: "left", textOverflow: "ellipsis", whiteSpace: "nowrap", cursor: "pointer" }}>{item.name}</button></span>
+            <span>{item.type}</span><span>{item.category}</span><span>{item.booth === "Unassigned" ? <i style={{ display: "inline-flex", alignItems: "center", gap: 6, borderRadius: 999, background: "#fff1c2", padding: "4px 10px", color: "#a64b00", fontSize: 12, fontStyle: "normal", fontWeight: 700, lineHeight: "18px", whiteSpace: "nowrap" }}><b style={{ width: 6, height: 6, borderRadius: "50%", background: "currentColor" }}/>Unassigned</i> : item.booth}</span><span>{item.contacts}</span>
+            <span>{item.content === "EN · AR" ? item.content : <i style={{ display: "inline-flex", alignItems: "center", gap: 6, borderRadius: 999, background: "#fff1c2", padding: "4px 10px", color: "#a64b00", fontSize: 12, fontStyle: "normal", fontWeight: 700, lineHeight: "18px", whiteSpace: "nowrap" }}><b style={{ width: 6, height: 6, borderRadius: "50%", background: "currentColor" }}/>{item.content}</i>}</span><EventStatusBadge status={item.status}/><button type="button" aria-label={`More actions for ${item.name}`} onClick={() => setNotice(`Actions for ${item.name} are ready.`)} style={{ display: "grid", width: 24, height: 28, placeItems: "center", border: 0, borderRadius: 6, background: "transparent", color: "#677189", cursor: "pointer" }}><svg viewBox="0 0 18 18" width="18" height="18" fill="currentColor"><circle cx="4.5" cy="9" r="1.5"/><circle cx="9" cy="9" r="1.5"/><circle cx="13.5" cy="9" r="1.5"/></svg></button>
+          </div>) : <div style={{ display: "grid", minHeight: 120, placeItems: "center", color: "#677189", fontSize: 14 }}>No companies match these filters.</div>}
+        </div>
+        <footer style={{ display: "flex", minHeight: 62, alignItems: "center", justifyContent: "space-between", gap: 12, padding: "0 16px", color: "#677189", fontSize: 12, lineHeight: "18px" }}><span>Showing {filteredExhibitors.length ? (page - 1) * 5 + 1 : 0}-{Math.min(page * 5, filteredExhibitors.length)} of 24</span><div style={{ display: "flex", alignItems: "center", gap: 6 }}>{["‹", "1", "2", "3", "…", "5", "›"].map((label, index) => <button key={`${label}-${index}`} type="button" aria-current={label === String(page) ? "page" : undefined} onClick={() => { if (label === "‹") setPage(Math.max(1, page - 1)); else if (label === "›") setPage(Math.min(5, page + 1)); else if (/^\d$/.test(label)) setPage(Number(label)); }} style={{ display: "grid", width: 36, height: 36, placeItems: "center", border: `1px solid ${label === String(page) ? "#9A460E" : "#e3e8ef"}`, borderRadius: 8, background: label === String(page) ? "#9A460E" : "#fff", color: label === String(page) ? "#fff" : "#36405a", fontFamily: "inherit", fontSize: 13, fontWeight: 700, cursor: label === "…" ? "default" : "pointer" }}>{label}</button>)}</div></footer>
+      </div> : <>
       <div style={{ overflowX: "auto" }}>
         <div style={{ minWidth: 950 }}>
           <div style={{ display: "grid", height: 42, gridTemplateColumns: columns, alignItems: "center", borderBottom: "1px solid #e3e8ef", background: "#f7f9fb", padding: "0 16px", color: "#677189", fontSize: 10.5, fontWeight: 700, letterSpacing: ".06em" }}>
             {["NAME", "ROLE", "TITLE · COMPANY", "SESSIONS", "CONTENT", "STATUS", "EDITED", ""].map((heading, index) => <span key={`${heading}-${index}`}>{heading}</span>)}
           </div>
           {filteredProfiles.length > 0 ? filteredProfiles.map((profile) => <div key={`${profile.name}-${profile.role}`} style={{ display: "grid", minHeight: 61, gridTemplateColumns: columns, alignItems: "center", borderBottom: "1px solid #e3e8ef", padding: "0 16px", color: "#36405a", fontSize: 13.5, lineHeight: "17px" }}>
-            <span style={{ display: "flex", minWidth: 0, alignItems: "center", gap: 10 }}><i style={{ display: "grid", width: 34, height: 34, flex: "0 0 34px", placeItems: "center", borderRadius: "50%", background: "#f0f3f7", color: "#0a3f8b", fontSize: 10.5, fontStyle: "normal", fontWeight: 700 }}>{profile.initials}</i><strong style={{ overflow: "hidden", color: "#101828", fontSize: 13.5, fontWeight: 500, textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{profile.name}</strong></span>
+            <span style={{ display: "flex", minWidth: 0, alignItems: "center", gap: 10 }}><i style={{ display: "grid", width: 34, height: 34, flex: "0 0 34px", placeItems: "center", borderRadius: "50%", background: "#f0f3f7", color: "#0a3f8b", fontSize: 10.5, fontStyle: "normal", fontWeight: 700 }}>{profile.initials}</i><button type="button" onClick={() => router.push(`/speakers/${encodeURIComponent(profile.name.toLowerCase().replaceAll(" ", "-"))}/edit`)} style={{ overflow: "hidden", border: 0, background: "transparent", padding: 0, color: "#101828", font: "500 13.5px/17px var(--font-tajawal), sans-serif", textAlign: "left", textOverflow: "ellipsis", whiteSpace: "nowrap", cursor: "pointer" }}>{profile.name}</button></span>
             <span>{profile.role}</span><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{profile.title} · {profile.company}</span><span>{profile.sessions}</span>
             <span>{profile.content === "EN · AR" ? profile.content : <i style={{ display: "inline-flex", alignItems: "center", gap: 6, borderRadius: 999, background: "#fff2c7", padding: "4px 10px", color: "#b45309", fontSize: 11, fontStyle: "normal", fontWeight: 700, lineHeight: "16px", whiteSpace: "nowrap" }}><b style={{ width: 6, height: 6, borderRadius: "50%", background: "currentColor" }}/>{profile.content}</i>}</span>
             <EventStatusBadge status={profile.status}/><span style={{ overflow: "hidden", color: "#36405a", fontSize: 12.5, textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{profile.edited}</span>
@@ -151,11 +184,12 @@ export default function SpeakersClient() {
       <footer style={{ display: "flex", minHeight: 62, alignItems: "center", justifyContent: "space-between", gap: 12, padding: "0 16px", color: "#677189", fontSize: 11.5 }}>
         <span>Showing {filteredProfiles.length ? 1 : 0}-{filteredProfiles.length} of {section === "speakers" ? 38 : 24}</span>
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          {["‹", "1", "2", "3", "…", "8", "›"].map((label, index) => <button key={`${label}-${index}`} type="button" aria-current={label === String(page) ? "page" : undefined} disabled={label === "‹" && page === 1 || label === "›" && page === 8 || label === "…"} onClick={() => { if (label === "‹") setPage(Math.max(1, page - 1)); else if (label === "›") setPage(Math.min(8, page + 1)); else if (/^\d$/.test(label)) setPage(Number(label)); }} style={{ display: "grid", width: label === "…" ? 36 : 36, height: 36, placeItems: "center", border: `1px solid ${label === String(page) ? "#4a7a07" : "#e3e8ef"}`, borderRadius: 8, background: label === String(page) ? "#4a7a07" : "#fff", color: label === String(page) ? "#fff" : "#36405a", fontFamily: "inherit", fontSize: 13, fontWeight: 700, cursor: label === "…" ? "default" : "pointer" }}>{label}</button>)}
+          {["‹", "1", "2", "3", "…", "8", "›"].map((label, index) => <button key={`${label}-${index}`} type="button" aria-current={label === String(page) ? "page" : undefined} disabled={label === "‹" && page === 1 || label === "›" && page === 8 || label === "…"} onClick={() => { if (label === "‹") setPage(Math.max(1, page - 1)); else if (label === "›") setPage(Math.min(8, page + 1)); else if (/^\d$/.test(label)) setPage(Number(label)); }} style={{ display: "grid", width: label === "…" ? 36 : 36, height: 36, placeItems: "center", border: `1px solid ${label === String(page) ? "#9A460E" : "#e3e8ef"}`, borderRadius: 8, background: label === String(page) ? "#9A460E" : "#fff", color: label === String(page) ? "#fff" : "#36405a", fontFamily: "inherit", fontSize: 13, fontWeight: 700, cursor: label === "…" ? "default" : "pointer" }}>{label}</button>)}
         </div>
       </footer>
+      </>}
     </section>}
-    {showModal && <Modal onClose={() => setShowModal(false)} onSave={(profile) => { setProfiles((current) => [profile, ...current]); setSection(profile.role === "Exhibitor" ? "exhibitors" : "speakers"); setShowModal(false); setNotice(`${profile.name} was saved as a draft.`); }} />}
+    {showModal && <Modal onClose={() => setShowModal(false)} onSave={(profile) => { setProfiles((current) => [profile, ...current]); if (profile.role === "Exhibitor") setExhibitors((current) => [{ initials: profile.initials, name: profile.name, type: "Exhibitor", category: "—", booth: profile.title.startsWith("Booth") ? profile.title.replace("Booth ", "") : "Unassigned", contacts: 0, content: profile.content, status: profile.status }, ...current]); setSection(profile.role === "Exhibitor" ? "exhibitors" : "speakers"); setShowModal(false); setNotice(`${profile.name} was saved as a draft.`); }} />}
   </main>;
 }
 

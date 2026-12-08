@@ -1,14 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { TxBrandMark } from "./components/tx-brand-mark";
 
 function TxLogo() {
   return (
     <a href="/" aria-label="TX EVENTS home" className="tx-logo">
-      <svg viewBox="0 0 100 72" aria-hidden="true">
-        <path d="M10 8h28l20 23L78 8h18L45 64H10l30-33L10 8Zm46 26 16 19h25L73 29 56 34Z" fill="currentColor" />
-      </svg>
-      <span>TX EVENTS</span>
+      <TxBrandMark />
     </a>
   );
 }

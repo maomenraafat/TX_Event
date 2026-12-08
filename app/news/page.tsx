@@ -1,3 +1,4 @@
+import "./news-queue-error.css";
 import { AdminShell } from "../components/admin-shell";
 import NewsClient from "./news-client";
 

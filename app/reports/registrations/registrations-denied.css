@@ -1,0 +1,16 @@
+.registrations-denied { color: var(--color-navy-900); font-family: var(--font-tajawal), sans-serif; }
+.registrations-denied__header { display: grid; gap: 4px; margin: 0 0 24px; }
+.registrations-denied__header p { margin: 0; color: var(--color-neutral-500); font-size: 12px; line-height: 18px; }
+.registrations-denied__header p span { padding: 0 5px; }
+.registrations-denied__header h1 { margin: 0; color: var(--color-navy-900); font-size: 26px; font-weight: 700; line-height: 34px; }
+.registrations-denied__panel { display: grid; min-height: 350px; place-items: center; border: 1px solid var(--neutral-100); border-radius: 16px; background: #fff; box-shadow: 0 1px 3px rgb(15 23 41 / 6%); }
+.registrations-denied__card { display: flex; width: 304px; min-height: 196px; box-sizing: border-box; flex-direction: column; align-items: center; justify-content: center; border: 1px solid var(--neutral-100); border-radius: 16px; background: #fff; padding: 20px; text-align: center; }
+.registrations-denied__lock { display: grid; width: 46px; height: 46px; flex: 0 0 46px; place-items: center; border-radius: 50%; background: #fff3c4; color: #b95511; }
+.registrations-denied__card h2 { margin: 11px 0 0; color: var(--color-navy-900); font-size: 14px; font-weight: 700; line-height: 20px; }
+.registrations-denied__card p { margin: 13px 0 0; color: var(--color-neutral-500); font-size: 12px; line-height: 20px; }
+@media (max-width: 600px) {
+  .registrations-denied__header { margin-bottom: 18px; }
+  .registrations-denied__header h1 { font-size: 24px; }
+  .registrations-denied__card { width: min(304px, calc(100% - 36px)); }
+  .registrations-denied__card p br { display: none; }
+}

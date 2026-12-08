@@ -47,7 +47,7 @@ export default function DashboardPage() {
     <AdminShell activePage="Dashboard">
           <div className="dashboard-intro">
             <div className="dashboard-greeting">
-              <h1>Good afternoon, Sara</h1>
+              <h1>Good afternoon, Nada</h1>
               <p>Future Founders Summit 2026 · Day 1 of 3 · live · updated 14:32</p>
             </div>
             <div className="dashboard-intro-actions">
@@ -86,7 +86,7 @@ export default function DashboardPage() {
                 ? { backgroundColor: "#fee2e2", color: "#dc2626" }
                 : badgeTone === "neutral"
                   ? { backgroundColor: "#f0f3f7", color: "#36405a" }
-                  : { backgroundColor: "#dcfce7", color: "#15803d" };
+                  : { backgroundColor: "#DCFCE7", color: "#166534" };
               return (
                 <article key={stat.name} className="kpi-card" style={{ display: "grid", minWidth: 0, boxSizing: "border-box", height: 165, gridTemplateRows: "40px 36px 15px", rowGap: 14, border: "1px solid #e3e8ef", borderRadius: 16, background: "#fff", padding: 22, boxShadow: "0 1px 3px rgba(15, 23, 41, .04)" }}>
                   <div className="kpi-heading" style={{ display: "flex", minWidth: 0, height: 40, alignItems: "center", gap: 12 }}>
@@ -110,7 +110,7 @@ export default function DashboardPage() {
                   <h2 style={{ width: "max-content", height: 19, margin: 0, color: "#101828", fontSize: 16, fontWeight: 700, lineHeight: "19px", whiteSpace: "nowrap" }}>Registrations &amp; ticket sales</h2>
                   <p style={{ width: 95, height: 15, margin: 0, color: "#677189", fontSize: 12.5, fontWeight: 400, lineHeight: "15px" }}>Daily &middot; last 30 days</p>
                 </div>
-                <a href="#registration-report" style={{ display: "inline-flex", width: 87, height: 16, alignItems: "center", gap: 6, color: "#4a7a07", fontSize: 13, fontWeight: 700, lineHeight: "16px", textDecoration: "none", whiteSpace: "nowrap" }}>View report <span aria-hidden="true">&rarr;</span></a>
+                <a href="#registration-report" style={{ display: "inline-flex", width: 87, height: 16, alignItems: "center", gap: 6, color: "#9A460E", fontSize: 13, fontWeight: 700, lineHeight: "16px", textDecoration: "none", whiteSpace: "nowrap" }}>View report <span aria-hidden="true">&rarr;</span></a>
               </header>
               <div className="chart-legend" style={{ display: "flex", width: 180, height: 15, alignItems: "center", gap: 18 }}>
                 <span style={{ display: "inline-flex", height: 15, alignItems: "center", gap: 8, color: "#36405a", fontSize: 12.5, lineHeight: "15px", whiteSpace: "nowrap" }}><i style={{ width: 8, height: 8, borderRadius: "50%", background: "#0a3f8b" }} />Registrations</span>
@@ -133,14 +133,14 @@ export default function DashboardPage() {
                   <h2 style={{ width: "max-content", height: 19, margin: 0, color: "#101828", fontSize: 16, fontWeight: 700, lineHeight: "19px", whiteSpace: "nowrap" }}>Scans by decision code</h2>
                   <p style={{ height: 15, margin: 0, color: "#677189", fontSize: 12.5, fontWeight: 400, lineHeight: "15px" }}>Live &middot; Day 1</p>
                 </div>
-                <a href="#scan-report" style={{ display: "inline-flex", height: 16, alignItems: "center", gap: 6, color: "#4a7a07", fontSize: 13, fontWeight: 700, lineHeight: "16px", textDecoration: "none", whiteSpace: "nowrap" }}>Open <span aria-hidden="true">&rarr;</span></a>
+                <a href="#scan-report" style={{ display: "inline-flex", height: 16, alignItems: "center", gap: 6, color: "#9A460E", fontSize: 13, fontWeight: 700, lineHeight: "16px", textDecoration: "none", whiteSpace: "nowrap" }}>Open <span aria-hidden="true">&rarr;</span></a>
               </header>
               <div style={{ display: "flex", width: "100%", height: 132, alignItems: "center", gap: 20 }}>
-                <div role="img" aria-label="94 percent valid scans" style={{ display: "grid", width: 132, height: 132, flex: "0 0 132px", placeItems: "center", borderRadius: "50%", background: "conic-gradient(#15803d 0deg 338.4deg, #f59e0b 338.4deg 349.9deg, #641b7a 349.9deg 358deg, #00b2c2 358deg 360deg)" }}>
+                <div role="img" aria-label="94 percent valid scans" style={{ display: "grid", width: 132, height: 132, flex: "0 0 132px", placeItems: "center", borderRadius: "50%", background: "conic-gradient(#9A460E 0deg 338.4deg, #f59e0b 338.4deg 349.9deg, #641b7a 349.9deg 358deg, #00b2c2 358deg 360deg)" }}>
                   <div style={{ display: "grid", width: 92, height: 92, placeItems: "center", borderRadius: "50%", background: "#fff", textAlign: "center" }}><span><strong style={{ display: "block", color: "#0b1f45", fontSize: 22, fontWeight: 700, lineHeight: "26px" }}>94%</strong><small style={{ color: "#677189", fontSize: 11, lineHeight: "14px" }}>valid</small></span></div>
                 </div>
                 <ul style={{ display: "grid", width: 182, height: 94, flex: "0 0 182px", alignContent: "space-between", margin: 0, padding: 0, listStyle: "none" }}>
-                  {[["#15803d", "Valid entry", "1,284"], ["#f59e0b", "Duplicate", "41"], ["#641b7a", "Wrong zone / event", "32"], ["#00b2c2", "Revoked \u00b7 quota", "11"]].map(([color, label, value]) => <li key={label} style={{ display: "flex", height: 15, alignItems: "center", gap: 8, color: "#36405a", fontSize: 12.5, lineHeight: "15px", whiteSpace: "nowrap" }}><i aria-hidden="true" style={{ width: 8, height: 8, flex: "0 0 8px", borderRadius: "50%", background: color }} /><span style={{ flex: "1 1 auto" }}>{label}</span><strong style={{ color: "#101828", fontSize: 12.5, fontWeight: 700 }}>{value}</strong></li>)}
+                  {[["#9A460E", "Valid entry", "1,284"], ["#f59e0b", "Duplicate", "41"], ["#641b7a", "Wrong zone / event", "32"], ["#00b2c2", "Revoked \u00b7 quota", "11"]].map(([color, label, value]) => <li key={label} style={{ display: "flex", height: 15, alignItems: "center", gap: 8, color: "#36405a", fontSize: 12.5, lineHeight: "15px", whiteSpace: "nowrap" }}><i aria-hidden="true" style={{ width: 8, height: 8, flex: "0 0 8px", borderRadius: "50%", background: color }} /><span style={{ flex: "1 1 auto" }}>{label}</span><strong style={{ color: "#101828", fontSize: 12.5, fontWeight: 700 }}>{value}</strong></li>)}
                 </ul>
               </div>
               <div style={{ display: "flex", width: "100%", height: 42, alignItems: "center", gap: 10, borderRadius: 10, background: "#fff5e0", padding: "0 12px", color: "#36405a", fontSize: 12.5, lineHeight: "16px", whiteSpace: "nowrap" }}>
@@ -154,7 +154,7 @@ export default function DashboardPage() {
             <article id="agenda" aria-label="Upcoming sessions" style={{ display: "grid", boxSizing: "border-box", width: "100%", minHeight: 335, alignContent: "start", gridTemplateRows: "36px auto", rowGap: 4, border: "1px solid #e3e8ef", borderRadius: 16, background: "#fff", padding: 22, boxShadow: "0 1px 3px rgba(15, 23, 41, .04)" }}>
               <header style={{ display: "flex", height: 36, alignItems: "flex-start", justifyContent: "space-between" }}>
                 <div style={{ display: "grid", gap: 2 }}><h2 style={{ margin: 0, color: "#101828", fontSize: 16, fontWeight: 700, lineHeight: "19px" }}>Upcoming sessions</h2><p style={{ margin: 0, color: "#677189", fontSize: 12.5, lineHeight: "15px" }}>Next 3 hours · proposed widget</p></div>
-                <a href="#agenda" style={{ display: "inline-flex", width: 91, height: 16, alignItems: "center", gap: 8, color: "#4a7a07", fontSize: 13, fontWeight: 700, lineHeight: "16px", textDecoration: "none", whiteSpace: "nowrap" }}>View agenda <span aria-hidden="true">&rarr;</span></a>
+                <a href="#agenda" style={{ display: "inline-flex", width: 91, height: 16, alignItems: "center", gap: 8, color: "#9A460E", fontSize: 13, fontWeight: 700, lineHeight: "16px", textDecoration: "none", whiteSpace: "nowrap" }}>View agenda <span aria-hidden="true">&rarr;</span></a>
               </header>
               <div style={{ width: "100%", minWidth: 0 }}>
                 <div style={{ display: "grid", height: 45, gridTemplateColumns: "70px minmax(170px, 1.6fr) minmax(72px, 1fr) minmax(112px, 1.1fr) 100px", alignItems: "center", borderBottom: "1px solid #e3e8ef", color: "#677189", fontSize: 10.5, fontWeight: 700, letterSpacing: ".06em" }}>
@@ -165,7 +165,7 @@ export default function DashboardPage() {
                   <strong style={{ overflow: "hidden", color: "#101828", fontSize: 14, fontWeight: 700, textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{title}</strong>
                   <span>{room}</span>
                   <span style={{ display: "grid", width: 126, gap: 5, color: "#36405a", fontSize: 12, lineHeight: "14px" }}><span>{capacity}</span><i style={{ display: "block", width: 126, height: 6, overflow: "hidden", borderRadius: 999, background: "#e3e8ef" }}><i style={{ display: "block", width: progress, height: 6, borderRadius: 999, background: status === "Waitlist" ? "#f5a623" : "#0a3f8b" }} /></i></span>
-                  <span style={{ display: "inline-flex", width: "max-content", alignItems: "center", gap: 5, borderRadius: 999, background: status === "Live" ? "#dcfce7" : status === "Next" ? "#00b2c2" : status === "Waitlist" ? "#fff2d9" : "#f0f3f7", padding: "4px 10px", color: status === "Live" ? "#15803d" : status === "Next" ? "#0b1f45" : "#36405a", fontSize: 12, fontWeight: 700, lineHeight: "14px" }}>{status === "Live" && <i style={{ width: 8, height: 8, borderRadius: "50%", background: "#15803d" }} />}{status}</span>
+                  <span style={{ display: "inline-flex", width: "max-content", alignItems: "center", gap: 5, borderRadius: 999, background: status === "Live" ? "#DCFCE7" : status === "Next" ? "#00b2c2" : status === "Waitlist" ? "#fff2d9" : "#f0f3f7", padding: "4px 10px", color: status === "Live" ? "#166534" : status === "Next" ? "#0b1f45" : "#36405a", fontSize: 12, fontWeight: 700, lineHeight: "14px" }}>{status === "Live" && <i style={{ width: 8, height: 8, borderRadius: "50%", background: "#9A460E" }} />}{status}</span>
                 </div>)}
               </div>
             </article>
@@ -183,7 +183,7 @@ export default function DashboardPage() {
 
           <section className="mb-5 grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
             <article aria-label="Meeting activity" style={{ display: "grid", boxSizing: "border-box", width: "100%", height: 328, alignContent: "start", gridTemplateRows: "36px 64px 156px", rowGap: 12, border: "1px solid #e3e8ef", borderRadius: 16, background: "#fff", padding: 22, boxShadow: "0 1px 3px rgba(15, 23, 41, .04)" }}>
-              <header style={{ display: "flex", height: 36, justifyContent: "space-between", alignItems: "flex-start" }}><div style={{ display: "grid", gap: 2 }}><h2 style={{ margin: 0, color: "#101828", fontSize: 16, fontWeight: 700, lineHeight: "19px" }}>Meeting activity</h2><p style={{ margin: 0, color: "#677189", fontSize: 12.5, lineHeight: "15px" }}>Conversion 63% · AI Matchmaking</p></div><a href="#meeting-report" style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "#4a7a07", fontSize: 13, fontWeight: 700, lineHeight: "16px", textDecoration: "none", whiteSpace: "nowrap" }}>View report <span aria-hidden="true">&rarr;</span></a></header>
+              <header style={{ display: "flex", height: 36, justifyContent: "space-between", alignItems: "flex-start" }}><div style={{ display: "grid", gap: 2 }}><h2 style={{ margin: 0, color: "#101828", fontSize: 16, fontWeight: 700, lineHeight: "19px" }}>Meeting activity</h2><p style={{ margin: 0, color: "#677189", fontSize: 12.5, lineHeight: "15px" }}>Conversion 63% · AI Matchmaking</p></div><a href="#meeting-report" style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "#9A460E", fontSize: 13, fontWeight: 700, lineHeight: "16px", textDecoration: "none", whiteSpace: "nowrap" }}>View report <span aria-hidden="true">&rarr;</span></a></header>
               <div style={{ display: "grid", height: 64, gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 12 }}>
                 {[["Requested", "312"], ["Accepted", "198"], ["Declined", "41"], ["Cancelled", "22"]].map(([label, value]) => <div key={label} style={{ display: "grid", boxSizing: "border-box", height: 64, alignContent: "center", gap: 2, borderRadius: 10, background: "#f0f3f7", padding: "10px 14px" }}><span style={{ color: "#677189", fontSize: 12, fontWeight: 500, lineHeight: "14px" }}>{label}</span><strong style={{ color: "#0b1f45", fontSize: 20, fontWeight: 700, lineHeight: "24px" }}>{value}</strong></div>)}
               </div>
@@ -192,7 +192,7 @@ export default function DashboardPage() {
               </div>
             </article>
             <article aria-label="Recent activity" style={{ display: "grid", boxSizing: "border-box", width: "100%", minHeight: 362, alignContent: "start", gridTemplateRows: "36px auto", rowGap: 12, border: "1px solid #e3e8ef", borderRadius: 16, background: "#fff", padding: 22, boxShadow: "0 1px 3px rgba(15, 23, 41, .04)" }}>
-              <header style={{ display: "flex", height: 36, justifyContent: "space-between", alignItems: "flex-start" }}><div style={{ display: "grid", gap: 2 }}><h2 style={{ margin: 0, color: "#101828", fontSize: 16, fontWeight: 700, lineHeight: "19px" }}>Recent activity</h2><p style={{ margin: 0, color: "#677189", fontSize: 12.5, lineHeight: "15px" }}>From audit log · proposed widget</p></div><a href="#audit-log" style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "#4a7a07", fontSize: 13, fontWeight: 700, lineHeight: "16px", textDecoration: "none", whiteSpace: "nowrap" }}>View audit log <span aria-hidden="true">&rarr;</span></a></header>
+              <header style={{ display: "flex", height: 36, justifyContent: "space-between", alignItems: "flex-start" }}><div style={{ display: "grid", gap: 2 }}><h2 style={{ margin: 0, color: "#101828", fontSize: 16, fontWeight: 700, lineHeight: "19px" }}>Recent activity</h2><p style={{ margin: 0, color: "#677189", fontSize: 12.5, lineHeight: "15px" }}>From audit log · proposed widget</p></div><a href="#audit-log" style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "#9A460E", fontSize: 13, fontWeight: 700, lineHeight: "16px", textDecoration: "none", whiteSpace: "nowrap" }}>View audit log <span aria-hidden="true">&rarr;</span></a></header>
               <div style={{ display: "grid", gridTemplateRows: "repeat(5, 36px)", rowGap: 22 }}>
                 {activity.map(([initials, name, description, time], index) => <div key={`${name}-${time}`} style={{ display: "flex", minWidth: 0, height: 36, alignItems: "center", gap: 12 }}><span style={{ display: "grid", width: 34, height: 34, flex: "0 0 34px", placeItems: "center", borderRadius: "50%", background: "#f0f3f7", fontSize: 10, fontWeight: 700, color: initials === "SY" || initials === "CI" ? "#36405a" : "#0a3f8b" }}>{initials}</span><p style={{ overflow: "hidden", flex: "1 1 auto", margin: 0, color: "#36405a", fontSize: 13.5, lineHeight: "20px", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><strong style={{ color: "#101828", fontWeight: 700 }}>{name}</strong> {description}</p><time style={{ flex: "0 0 auto", color: "#677189", fontSize: 12, lineHeight: "14px" }}>{time}</time></div>)}
               </div>

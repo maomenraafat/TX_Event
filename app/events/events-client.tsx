@@ -1,142 +1,234 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { ActionButton } from "../components/action-button";
-import { EventStatusBadge } from "../components/event-status-badge";
-import { useGlobalPageSearch } from "../components/toolbar-search";
-import { eventStatuses, type EventStatus } from "../lib/design-tokens";
+import { useEffect, useState, type FormEvent } from "react";
+import { getAdminEvents, type AdminEvent, type AdminEventsPage } from "../services/events-service";
 
-type EventRecord = {
-  slug: string;
+type OrganizationRow = {
   initials: string;
   name: string;
-  kind: string;
-  dates: string;
-  year: string;
-  venue: string;
-  city: string;
-  languages: string;
-  status: EventStatus;
-  registrations: number | null;
-  capacity: number | null;
-  tint: string;
+  owner: string;
+  events: number;
+  team: number;
+  account: "Active" | "Not signed in yet";
+  created: string;
 };
 
-const events: EventRecord[] = [
-  { slug: "future-founders-summit-2026", initials: "FF", name: "Future Founders Summit 2026", kind: "Conference · 3 days", dates: "12-14 Mar 2026", year: "2026", venue: "CICC", city: "Cairo", languages: "EN · AR", status: "open", registrations: 2480, capacity: 3000, tint: "#f0f3f7" },
-  { slug: "alexandria-startup-day", initials: "AS", name: "Alexandria Startup Day", kind: "Startup event", dates: "18 Apr 2026", year: "2026", venue: "Bibliotheca", city: "Alexandria", languages: "AR · EN", status: "published", registrations: 312, capacity: 800, tint: "#d9f4f6" },
-  { slug: "investor-connect-riyadh", initials: "IC", name: "Investor Connect Riyadh", kind: "Investor meetings", dates: "6-7 May 2026", year: "2026", venue: "KAFD", city: "Riyadh", languages: "EN · AR", status: "draft", registrations: null, capacity: null, tint: "#dfe7f1" },
-  { slug: "dubai-fintech-workshop", initials: "DF", name: "Dubai FinTech Workshop", kind: "Workshop", dates: "22 Jun 2026", year: "2026", venue: "DIFC", city: "Dubai", languages: "EN", status: "draft", registrations: null, capacity: null, tint: "#ecdeef" },
-  { slug: "future-founders-summit-2025", initials: "FF", name: "Future Founders Summit 2025", kind: "Conference · 3 days", dates: "10-12 Mar 2025", year: "2025", venue: "CICC", city: "Cairo", languages: "EN · AR", status: "closed", registrations: 4105, capacity: 4200, tint: "#f0f3f7" },
-  { slug: "cairo-founders-meetup-2024", initials: "CF", name: "Cairo Founders Meetup 2024", kind: "Networking", dates: "3 Oct 2024", year: "2024", venue: "GrEEK Campus", city: "Cairo", languages: "AR", status: "archived", registrations: 860, capacity: 900, tint: "#e3e8ef" },
+const initialOrganizations: OrganizationRow[] = [
+  { initials: "TE", name: "Transformix Events", owner: "Karim Adel", events: 4, team: 18, account: "Active", created: "Jan 2026" },
+  { initials: "NE", name: "Nile Expo Co.", owner: "Hany Samy", events: 1, team: 6, account: "Active", created: "Mar 2026" },
+  { initials: "GS", name: "Giza Startups", owner: "maha@gizastartups.example", events: 0, team: 0, account: "Not signed in yet", created: "Today" },
 ];
 
-const filters: { key: "All" | EventStatus; label: string }[] = [
-  { key: "All", label: "All" },
-  { key: "draft", label: "Draft" },
-  { key: "published", label: "Published" },
-  { key: "open", label: "Open" },
-  { key: "closed", label: "Closed" },
-  { key: "archived", label: "Archived" },
-];
-
-const numberFormat = new Intl.NumberFormat("en-US");
-
-export default function EventsClient() {
-  const router = useRouter();
-  const [statusTab, setStatusTab] = useState<"All" | EventStatus>("All");
-  const [statusFilter, setStatusFilter] = useState("All");
-  const [cityFilter, setCityFilter] = useState("All");
-  const [yearFilter, setYearFilter] = useState("Any");
-  const [search, setSearch] = useState("");
-  useGlobalPageSearch(setSearch);
-  const [notice, setNotice] = useState("");
-  const fileInput = useRef<HTMLInputElement>(null);
-
-  const visibleEvents = useMemo(() => events.filter((event) => {
-    const query = search.trim().toLowerCase();
-    return (statusTab === "All" || event.status === statusTab)
-      && (statusFilter === "All" || event.status === statusFilter)
-      && (cityFilter === "All" || event.city === cityFilter)
-      && (yearFilter === "Any" || event.year === yearFilter)
-      && (!query || `${event.name} ${event.city} ${event.venue}`.toLowerCase().includes(query));
-  }), [cityFilter, search, statusFilter, statusTab, yearFilter]);
-
-  const exportEvents = () => {
-    const rows = [["Event", "Dates", "Venue", "City", "Languages", "Status", "Registrations", "Capacity"], ...visibleEvents.map((event) => [event.name, event.dates, event.venue, event.city, event.languages, event.status, event.registrations ?? "", event.capacity ?? ""])];
-    const csv = rows.map((row) => row.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(",")).join("\r\n");
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = "tx-events.csv";
-    anchor.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const countFor = (status: "All" | EventStatus) => status === "All" ? events.length : events.filter((event) => event.status === status).length;
-
-  return <>
-    <div style={{ display: "flex", minHeight: 68, alignItems: "center", justifyContent: "space-between", gap: 16 }}>
-      <div style={{ display: "grid", gap: 3 }}>
-        <div style={{ color: "#677189", fontSize: 13, fontWeight: 500, lineHeight: "16px" }}>Event setup&nbsp; / &nbsp;Events</div>
-        <h1 style={{ margin: 0, color: "var(--brand-navy-900)", fontSize: 26, fontWeight: 700, lineHeight: "31px" }}>Events</h1>
-        <p style={{ margin: 0, color: "#677189", fontSize: 14, lineHeight: "17px" }}>All events in Transformix Events</p>
-      </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <input ref={fileInput} type="file" accept=".csv" hidden onChange={(event) => event.target.files?.[0] && setNotice(`Selected ${event.target.files[0].name}`)} />
-        <ActionButton variant="secondary" onClick={() => fileInput.current?.click()} icon={<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M8 10V2.5m0 0L5 5.5m3-3 3 3M3 9v4h10V9"/></svg>}>Import</ActionButton>
-        <ActionButton variant="primary" onClick={() => router.push("/events/create")} icon={<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M8 2.5v11M2.5 8h11"/></svg>}>Create event</ActionButton>
-      </div>
-    </div>
-
-    <div role="tablist" aria-label="Filter events by status" style={{ display: "flex", width: "max-content", maxWidth: "100%", height: 40, alignItems: "center", gap: 6, overflowX: "auto", marginTop: 24, borderRadius: 12, background: "#f0f3f7", padding: 4 }}>
-      {filters.map(({ key, label }) => <button key={key} type="button" role="tab" aria-selected={statusTab === key} onClick={() => setStatusTab(key)} style={{ display: "inline-flex", height: 32, flex: "0 0 auto", alignItems: "center", justifyContent: "center", gap: 6, border: 0, borderRadius: 9, background: statusTab === key ? "#fff" : "transparent", padding: "0 12px", color: statusTab === key ? "var(--brand-navy-900)" : "#677189", fontFamily: "inherit", fontSize: 13, fontWeight: statusTab === key ? 700 : 500, cursor: "pointer", whiteSpace: "nowrap" }}>
-        {label}<span style={{ display: "grid", minWidth: 16, height: 16, placeItems: "center", borderRadius: 999, background: statusTab === key ? "#edf2f8" : "#e3e8ef", padding: "0 4px", color: "#677189", fontSize: 9.5, fontWeight: 700 }}>{countFor(key)}</span>
-      </button>)}
-    </div>
-
-    {notice && <div role="status" style={{ marginTop: 12, color: "#677189", fontSize: 12 }}>{notice}</div>}
-
-    <section aria-label="Events list" style={{ overflow: "hidden", marginTop: 20, border: "1px solid #e3e8ef", borderRadius: 16, background: "#fff", boxShadow: "0 1px 3px rgba(15, 23, 41, .04)" }}>
-      <div style={{ display: "flex", minHeight: 68, flexWrap: "wrap", alignItems: "center", gap: 10, borderBottom: "1px solid #e3e8ef", padding: "12px 18px" }}>
-        <label style={{ display: "flex", width: 302, maxWidth: "100%", height: 38, flex: "1 1 240px", alignItems: "center", gap: 8, borderRadius: 10, background: "#f0f3f7", padding: "0 14px", color: "#677189" }}>
-          <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search events by name or city..." aria-label="Search events by name or city" style={{ width: "100%", minWidth: 0, border: 0, outline: 0, background: "transparent", color: "#36405a", fontFamily: "inherit", fontSize: 14 }} />
-        </label>
-        <select aria-label="Filter by status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} style={{ ...selectStyle, width: 96 }}><option value="All">Status: All</option>{Object.entries(eventStatuses).map(([key, value]) => <option key={key} value={key}>{value.label.en}</option>)}</select>
-        <select aria-label="Filter by city" value={cityFilter} onChange={(event) => setCityFilter(event.target.value)} style={{ ...selectStyle, width: 84 }}><option value="All">City: All</option>{["Cairo", "Alexandria", "Riyadh", "Dubai"].map((city) => <option key={city}>{city}</option>)}</select>
-        <select aria-label="Filter by year" value={yearFilter} onChange={(event) => setYearFilter(event.target.value)} style={{ ...selectStyle, width: 98 }}><option value="Any">Dates: Any</option>{["2026", "2025", "2024"].map((year) => <option key={year}>{year}</option>)}</select>
-        <ActionButton variant="secondary" width={70} onClick={exportEvents}>Export</ActionButton>
-      </div>
-
-      <div style={{ overflowX: "auto" }}>
-        <div style={{ minWidth: 790 }}>
-          <div style={{ display: "grid", height: 33, gridTemplateColumns: "2.2fr .85fr 1.15fr .65fr .85fr 1fr 28px", alignItems: "center", borderBottom: "1px solid #e3e8ef", background: "#f7f9fb", padding: "0 16px", color: "#677189", fontSize: 11, fontWeight: 700, letterSpacing: ".05em" }}>
-            {["EVENT", "DATES", "VENUE", "CONTENT", "STATUS", "REGISTRATIONS", ""].map((heading, index) => <span key={`${heading}-${index}`}>{heading}</span>)}
-          </div>
-          {visibleEvents.map((event) => {
-            const ratio = event.registrations && event.capacity ? Math.min(100, event.registrations / event.capacity * 100) : 0;
-            return <div key={event.name} role="link" tabIndex={0} onClick={() => router.push("/events/" + event.slug)} onKeyDown={(keyEvent) => { if (keyEvent.key === "Enter" || keyEvent.key === " ") { keyEvent.preventDefault(); router.push("/events/" + event.slug); } }} style={{ display: "grid", minHeight: 54, gridTemplateColumns: "2.2fr .85fr 1.15fr .65fr .85fr 1fr 28px", alignItems: "center", borderBottom: "1px solid #eef1f5", background: event.status === "open" ? "#f7f9fb" : "#fff", padding: "0 16px", color: "#36405a", fontSize: 13, cursor: "pointer" }}>
-              <div style={{ display: "flex", minWidth: 0, alignItems: "center", gap: 10 }}><span style={{ display: "grid", width: 32, height: 32, flex: "0 0 32px", placeItems: "center", borderRadius: 9, background: event.tint, color: event.tint === "#d9f4f6" ? "#0093a2" : event.tint === "#ecdeef" ? "#762d8c" : "#0a3f8b", fontSize: 10, fontWeight: 700 }}>{event.initials}</span><span style={{ display: "grid", minWidth: 0, gap: 2 }}><strong style={{ overflow: "hidden", color: "#101828", fontSize: 14, fontWeight: 700, textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{event.name}</strong><small style={{ overflow: "hidden", color: "#677189", fontSize: 12, textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{event.kind}</small></span></div>
-              <span style={{ fontSize: 13.5 }}>{event.dates}</span>
-              <span style={{ display: "flex", minWidth: 0, alignItems: "center", gap: 5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 13 }}><svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="#677189" strokeWidth="1.3"><path d="M13 6.7c0 3.3-5 7-5 7s-5-3.7-5-7a5 5 0 1 1 10 0Z"/><circle cx="8" cy="6.5" r="1.5"/></svg>{event.venue} · {event.city}</span>
-              <span style={{ fontSize: 13 }}>{event.languages}</span>
-              <EventStatusBadge status={event.status}/>
-              <span style={{ display: "grid", gap: 5, color: "#36405a", fontSize: 13, fontWeight: 500, lineHeight: "16px" }}><span>{event.registrations === null ? "—" : `${numberFormat.format(event.registrations)} / ${numberFormat.format(event.capacity!)}`}</span><i style={{ display: "block", width: 122, height: 6, overflow: "hidden", borderRadius: 999, background: "#e3e8ef" }}><i style={{ display: "block", width: `${ratio}%`, height: "100%", borderRadius: 999, background: event.status === "open" ? "var(--brand-navy-800)" : "#c2cad6" }}/></i></span>
-              <button type="button" aria-label={`More actions for ${event.name}`} onClick={(clickEvent) => clickEvent.stopPropagation()} style={{ display: "grid", width: 28, height: 28, placeItems: "center", border: 0, borderRadius: 6, background: "transparent", color: "#677189", cursor: "pointer" }}><svg aria-hidden="true" viewBox="0 0 18 18" width="18" height="18" fill="currentColor"><circle cx="4.5" cy="9" r="1.5"/><circle cx="9" cy="9" r="1.5"/><circle cx="13.5" cy="9" r="1.5"/></svg></button>
-            </div>;
-          })}
-          {visibleEvents.length === 0 && <div style={{ display: "grid", height: 100, placeItems: "center", color: "#677189", fontSize: 13 }}>No events match these filters.</div>}
-        </div>
-      </div>
-
-      <footer style={{ display: "flex", minHeight: 48, alignItems: "center", justifyContent: "space-between", gap: 12, padding: "0 14px", color: "#677189", fontSize: 10.5 }}>
-        <span>Showing {visibleEvents.length ? 1 : 0}-{visibleEvents.length} of {visibleEvents.length} events</span>
-        <div style={{ display: "flex", alignItems: "center", gap: 4 }}><button type="button" aria-label="Previous page" disabled style={paginationButton}>‹</button><button type="button" aria-current="page" style={{ ...paginationButton, borderColor: "var(--brand-navy-900)", background: "var(--brand-navy-900)", color: "#fff" }}>1</button><button type="button" aria-label="Next page" disabled style={paginationButton}>›</button></div>
-      </footer>
-    </section>
-  </>;
+function SearchIcon() {
+  return <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>;
 }
 
-const selectStyle = { height: 38, border: "1px solid #e3e8ef", borderRadius: 10, background: "#fff", padding: "0 10px", color: "#36405a", fontFamily: "inherit", fontSize: 13.5, outline: "none" } as const;
-const paginationButton = { display: "grid", width: 28, height: 28, placeItems: "center", border: "1px solid #e3e8ef", borderRadius: 7, background: "#fff", color: "#36405a", fontFamily: "inherit", fontSize: 12, fontWeight: 700 } as const;
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
+}
+
+function displayValue(...values: unknown[]): string {
+  for (const value of values) {
+    if (typeof value === "string" && value.trim()) return value;
+    if (typeof value === "number") return String(value);
+  }
+  return "—";
+}
+
+function eventName(event: AdminEvent): string {
+  return displayValue(event.name, event.title, event.eventName);
+}
+
+function eventId(event: AdminEvent): string {
+  return displayValue(event.id, event._id, event.uuid, event.eventId);
+}
+
+function eventOrganization(event: AdminEvent): string {
+  const organization = asRecord(event.organization);
+  return displayValue(organization?.name, event.organizationName, event.organizerName, typeof event.organization === "string" ? event.organization : undefined);
+}
+
+function eventDateRange(event: AdminEvent): string {
+  const start = event.startDate ?? event.startsAt ?? event.startAt ?? event.date;
+  const end = event.endDate ?? event.endsAt ?? event.endAt;
+  const format = (value: unknown) => {
+    if (typeof value !== "string" && typeof value !== "number") return "";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? String(value) : new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" }).format(date);
+  };
+  const startText = format(start);
+  const endText = format(end);
+  if (!startText) return "—";
+  return endText && endText !== startText ? `${startText} – ${endText}` : startText;
+}
+
+function eventStatus(event: AdminEvent): string {
+  return displayValue(event.status, event.state).toLowerCase();
+}
+
+function eventRegistrations(event: AdminEvent): { completed: string; capacity: string } {
+  const registrations = asRecord(event.registrations);
+  const completed = displayValue(registrations?.completed, event.completedRegistrations, event.registrationCount, 0);
+  const capacity = displayValue(registrations?.capacity, event.capacity, "—");
+  return { completed, capacity };
+}
+
+function eventCity(event: AdminEvent): string {
+  const location = asRecord(event.location);
+  return displayValue(event.city, location?.city, asRecord(event.venue)?.city);
+}
+
+export default function EventsClient() {
+  const [tab, setTab] = useState<"Organizations" | "All events">("All events");
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("All");
+  const [city, setCity] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [organizationId, setOrganizationId] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [eventsPage, setEventsPage] = useState<AdminEventsPage | null>(null);
+  const [eventsLoading, setEventsLoading] = useState(false);
+  const [eventsError, setEventsError] = useState("");
+  const [organizationQuery, setOrganizationQuery] = useState("");
+  const [organizationStatus, setOrganizationStatus] = useState("All");
+  const [organizations, setOrganizations] = useState(initialOrganizations);
+  const [createOrganizerOpen, setCreateOrganizerOpen] = useState(false);
+  const [organizationName, setOrganizationName] = useState("Giza Startups");
+  const [ownerEmail, setOwnerEmail] = useState("maha@gizastartups.example");
+  const [temporaryPassword, setTemporaryPassword] = useState("Tx-7Q4p-29ka");
+  const [ownerName, setOwnerName] = useState("Maha Fathy");
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
+  const [notice, setNotice] = useState("");
+
+  const visibleOrganizations = organizations.filter((item) => (!organizationQuery || `${item.name} ${item.owner}`.toLowerCase().includes(organizationQuery.trim().toLowerCase())) && (organizationStatus === "All" || item.account === organizationStatus));
+  const currentPage = page;
+  const pageCount = eventsPage?.totalPages ?? 1;
+  const updateFilter = (setter: (value: string) => void) => (value: string) => { setter(value); setPage(1); };
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQuery(query.trim()), 250);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  useEffect(() => {
+    if (tab !== "All events") return;
+    let active = true;
+    setEventsLoading(true);
+    setEventsError("");
+    const filters = {
+      q: debouncedQuery,
+      status: status === "All" ? undefined : status,
+      city: city.trim() || undefined,
+      from: from ? new Date(`${from}T00:00:00`).toISOString() : undefined,
+      to: to ? new Date(`${to}T23:59:59.999`).toISOString() : undefined,
+      organizationId: organizationId.trim() || undefined,
+      page,
+      pageSize,
+    };
+    getAdminEvents(filters).then((result) => {
+      if (!active) return;
+      if (result.status === "loaded") {
+        setEventsPage(result.result);
+        setPage(result.result.page);
+      } else {
+        const messages = {
+          not_signed_in: "Sign in to load events you can manage.",
+          session_expired: "Your session has expired. Sign in again, then retry.",
+          not_configured: "Event management is not configured. Set API_BASE_URL and try again.",
+          validation_error: "Check the event filters and try again.",
+          service_unavailable: "We couldn’t connect to the events service. Please try again shortly.",
+          error: "We couldn’t load events. Please try again.",
+        };
+        setEventsError(messages[result.status]);
+        setEventsPage(null);
+      }
+      setEventsLoading(false);
+    }).catch(() => {
+      if (!active) return;
+      setEventsError("We couldn’t load events. Please try again.");
+      setEventsPage(null);
+      setEventsLoading(false);
+    });
+    return () => { active = false; };
+  }, [tab, debouncedQuery, status, city, from, to, organizationId, page]);
+  const createOrganizer = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const name = organizationName.trim();
+    const email = ownerEmail.trim();
+    setOrganizations((current) => {
+      const exists = current.some((item) => item.name.toLowerCase() === name.toLowerCase());
+      if (exists) return current.map((item) => item.name.toLowerCase() === name.toLowerCase() ? { ...item, owner: ownerName.trim() || email, team: Math.max(item.team, 1), account: "Active" } : item);
+      return [...current, { initials: name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase(), name, owner: ownerName.trim() || email, events: 0, team: 1, account: "Active", created: "Today" }];
+    });
+    setCreateOrganizerOpen(false);
+    setNotice(`Organizer account created for ${email}.`);
+  };
+
+  return <div className="platform-events">
+    <header className={`platform-events__header ${tab === "Organizations" ? "platform-events__header--organizations" : ""}`}>
+      <div>
+      <p className="platform-events__breadcrumb">Platform <span>/</span> {tab}</p>
+      <h1>{tab}</h1>
+      <p className="platform-events__description">{tab === "All events" ? "Events you can manage, with registration totals and status filters." : "Each organization manages only its own events. You create the Organizer owner’s account; the owner creates accounts for their team."}</p>
+      </div>
+      {tab === "Organizations" && <button type="button" className="platform-events__create" onClick={() => setCreateOrganizerOpen(true)}>＋ <span>Create organizer account</span></button>}
+    </header>
+
+    <nav className="platform-events__tabs" role="tablist" aria-label="Platform records">
+      {(["Organizations", "All events"] as const).map((label) => <button key={label} type="button" role="tab" aria-selected={tab === label} onClick={() => { setTab(label); setPage(1); }}>{label}<span>{label === "Organizations" ? organizations.length : eventsPage?.statusCounts.all ?? 0}</span></button>)}
+    </nav>
+
+    {tab === "All events" ? <section className="platform-events__card" aria-label="All platform events">
+      <div className="platform-events__filters">
+        <label className="platform-events__search"><SearchIcon/><input aria-label="Search events" placeholder="Search events..." maxLength={100} value={query} onChange={(event) => updateFilter(setQuery)(event.target.value)}/></label>
+        <select aria-label="Filter by status" value={status} onChange={(event) => updateFilter(setStatus)(event.target.value)}><option value="All">Status: All</option>{["draft", "published", "open", "closed", "archived"].map((value) => <option key={value} value={value}>{value[0].toUpperCase() + value.slice(1)}</option>)}</select>
+        <input className="platform-events__filter-input" aria-label="Filter by city" placeholder="City" value={city} onChange={(event) => updateFilter(setCity)(event.target.value)}/>
+        <label className="platform-events__date-filter"><span>From</span><input aria-label="From date" type="date" value={from} onChange={(event) => updateFilter(setFrom)(event.target.value)}/></label>
+        <label className="platform-events__date-filter"><span>To</span><input aria-label="To date" type="date" value={to} onChange={(event) => updateFilter(setTo)(event.target.value)}/></label>
+        <input className="platform-events__filter-input platform-events__organization-id" aria-label="Filter by organization ID" placeholder="Organization ID" value={organizationId} onChange={(event) => updateFilter(setOrganizationId)(event.target.value)}/>
+      </div>
+      <div className="platform-events__status-counts" aria-label="Event counts by status">{(["all", "draft", "published", "open", "closed", "archived"] as const).map((key) => <span key={key}><b>{eventsPage?.statusCounts[key] ?? 0}</b> {key}</span>)}</div>
+      {eventsLoading && <p className="platform-events__events-feedback" role="status">Loading events…</p>}
+      {!eventsLoading && eventsError && <p className="platform-events__events-feedback" role="alert">{eventsError}{(eventsError.includes("Sign in") || eventsError.includes("session has expired")) && <> <a href="/login">Go to sign in</a></>}</p>}
+      <div className="platform-events__table-scroll"><table className="platform-events__table"><thead><tr><th>EVENT</th><th>ORGANIZATION</th><th>CITY</th><th>DATES</th><th>STATUS</th><th>REGISTRATIONS</th><th><span className="sr-only">Actions</span></th></tr></thead>
+        <tbody>{(eventsPage?.events ?? []).map((event, index) => {
+          const name = eventName(event);
+          const statusValue = eventStatus(event);
+          const registrations = eventRegistrations(event);
+          const id = eventId(event);
+          return <tr key={id !== "—" ? id : name + "-" + index}>
+            <td className="platform-events__event-name">{name}</td><td>{eventOrganization(event)}</td><td>{eventCity(event)}</td><td>{eventDateRange(event)}</td>
+            <td><span className={"platform-events__badge platform-events__badge--" + statusValue.replaceAll(" ", "-")}><i/>{statusValue ? statusValue[0].toUpperCase() + statusValue.slice(1) : "Unknown"}</span></td>
+            <td>{registrations.completed} / {registrations.capacity}</td>
+            <td className="platform-events__actions">{id !== "—" && <a href={"/events/" + encodeURIComponent(id)}>View</a>}</td>
+          </tr>;
+        })}{!eventsLoading && !eventsError && !(eventsPage?.events.length) && <tr><td className="platform-events__empty" colSpan={7}>No events match these filters.</td></tr>}</tbody>
+      </table></div>
+      <footer className="platform-events__footer"><span>Showing {eventsPage?.total ? (currentPage - 1) * pageSize + 1 : 0}-{Math.min(currentPage * pageSize, eventsPage?.total ?? 0)} of {eventsPage?.total ?? 0}</span><div className="platform-events__pagination"><button type="button" aria-label="Previous page" disabled={currentPage === 1 || eventsLoading} onClick={() => setPage(currentPage - 1)}>‹</button>{Array.from({ length: pageCount }, (_, index) => index + 1).map((number) => <button type="button" aria-current={number === currentPage ? "page" : undefined} className={number === currentPage ? "is-current" : undefined} key={number} disabled={eventsLoading} onClick={() => setPage(number)}>{number}</button>)}<button type="button" aria-label="Next page" disabled={currentPage === pageCount || eventsLoading} onClick={() => setPage(currentPage + 1)}>›</button></div></footer></section> : <section className="platform-events__card" aria-label="Organizations">
+      <div className="platform-events__filters platform-events__organization-filters">
+        <label className="platform-events__search"><SearchIcon/><input aria-label="Search organizations" placeholder="Search organizations..." value={organizationQuery} onChange={(event) => { setOrganizationQuery(event.target.value); setPage(1); }}/></label>
+        <select aria-label="Filter organizations by owner account status" value={organizationStatus} onChange={(event) => { setOrganizationStatus(event.target.value); setPage(1); }}><option value="All">Status: All</option><option>Active</option><option>Not signed in yet</option></select>
+      </div>
+      <div className="platform-events__table-scroll"><table className="platform-events__table platform-events__organization-table"><thead><tr><th>ORGANIZATION</th><th>ORGANIZER OWNER</th><th>EVENTS</th><th>TEAM</th><th>OWNER ACCOUNT</th><th>CREATED</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>
+        {visibleOrganizations.map((item) => <tr key={item.name}><td><span className="platform-events__org-name"><i>{item.initials}</i>{item.name}</span></td><td>{item.owner}</td><td>{item.events}</td><td>{item.team}</td><td><span className={`platform-events__badge platform-events__org-account ${item.account === "Active" ? "is-active" : "is-pending"}`}><i/>{item.account}</span></td><td>{item.created}</td><td className="platform-events__org-menu"><button type="button" aria-label={`Actions for ${item.name}`} onClick={() => setNotice(`Actions for ${item.name}`)}>•••</button></td></tr>)}
+        {!visibleOrganizations.length && <tr><td className="platform-events__empty" colSpan={7}>No organizations match these filters.</td></tr>}
+      </tbody></table></div>
+      <footer className="platform-events__footer"><span>Showing {visibleOrganizations.length ? 1 : 0}-{visibleOrganizations.length} of {visibleOrganizations.length}</span><div className="platform-events__pagination"><button type="button" aria-label="Previous page" disabled>‹</button><button type="button" aria-current="page" className="is-current">1</button><button type="button" aria-label="Next page" disabled>›</button></div></footer>
+    </section>}
+    {createOrganizerOpen && <div className="organizer-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCreateOrganizerOpen(false); }}>
+      <section className="organizer-modal" role="dialog" aria-modal="true" aria-labelledby="organizer-modal-title">
+        <header className="organizer-modal__heading"><span aria-hidden="true" className="organizer-modal__key"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="8" cy="15" r="5"/><path d="m11.5 11.5 8-8 2 2-2 2 1.5 1.5-2 2-1.5-1.5-2.5 2.5"/></svg></span><div><h2 id="organizer-modal-title">Create an organizer account</h2><p>This person becomes the Owner of the organization. They see only their organization’s events and create accounts for their own team.</p></div><button type="button" aria-label="Close dialog" onClick={() => setCreateOrganizerOpen(false)}>×</button></header>
+        <form onSubmit={createOrganizer}>
+          <label className="organizer-modal__field"><span>Organization name *</span><input required value={organizationName} onChange={(event) => setOrganizationName(event.target.value)}/><small>Shown on their events</small></label>
+          <label className="organizer-modal__field"><span>Owner email *</span><input type="email" required value={ownerEmail} onChange={(event) => setOwnerEmail(event.target.value)}/><small>Used to sign in</small></label>
+          <label className="organizer-modal__field"><span>Temporary password *</span><input type="text" required value={temporaryPassword} onChange={(event) => setTemporaryPassword(event.target.value)}/><small>We email them their sign-in email and this password. They set a new one at first sign-in.</small></label>
+          <label className="organizer-modal__field organizer-modal__field--last"><span>Owner name</span><input value={ownerName} onChange={(event) => setOwnerName(event.target.value)}/></label>
+          <footer className="organizer-modal__actions"><button type="button" onClick={() => setCreateOrganizerOpen(false)}>Cancel</button><button type="submit">Create account</button></footer>
+        </form>
+      </section>
+    </div>}
+    {notice && <button type="button" className="platform-events__notice" role="status" onClick={() => setNotice("")}>{notice} · Dismiss</button>}
+  </div>;
+}

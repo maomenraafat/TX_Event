@@ -1,13 +1,13 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
 import { ToolbarSearch } from "./toolbar-search";
+import { TxBrandMark } from "./tx-brand-mark";
 
 const navGroups = [
   { title: "OVERVIEW", links: [["Dashboard", "/dashboard"], ["Events", "/events"]] },
   { title: "EVENT SETUP", links: [["Agenda & Sessions", "/agenda"], ["Speakers & Exhibitors", "/speakers"]] },
   { title: "AUDIENCE & COMMERCE", links: [["Registration & Attendees", "/attendees"], ["Tickets & Orders", "/tickets"], ["Check-in", "/check-in"]] },
-  { title: "ENGAGEMENT & AI", links: [["News & Editorial", "/news"], ["Notifications", "/notifications"], ["AI Copilot", "/ai-copilot"], ["AI Matchmaking", "#matchmaking"]] },
-  { title: "INSIGHTS & ADMIN", links: [["Reports & Analytics", "#reports"], ["Roles & Audit", "#audit"], ["Settings", "#settings"]] },
+  { title: "ENGAGEMENT & AI", links: [["News & Editorial", "/news"], ["Notifications", "/notifications"], ["AI Copilot", "/ai-copilot"], ["AI Matchmaking", "/ai-matchmaking"]] },
+  { title: "INSIGHTS & ADMIN", links: [["Reports & Analytics", "/reports"], ["Roles & Audit", "/roles-audit"], ["Settings", "/settings"]] },
 ];
 
 function NavIcon({ label }: { label: string }) {
@@ -33,8 +33,8 @@ function NavIcon({ label }: { label: string }) {
 export function AdminShell({ children, activePage, showEventSwitcher = true }: { children: ReactNode; activePage: string; showEventSwitcher?: boolean }) {
   return <main className="dashboard-shell min-h-screen bg-[#f7f9fb] text-[#172b4d]">
     <aside className="fixed inset-y-0 left-0 z-20 hidden w-[264px] flex-col border-r border-[#1685ff] bg-[#0b1f45] text-white lg:flex">
-      <a href="/dashboard" aria-label="TX EVENTS dashboard" className="flex h-[75px] w-[76px] shrink-0 flex-col items-start gap-0 pt-[18px] pb-[9px] pl-[10px]">
-        <Image src="/images/logo.png" alt="TX EVENTS" width={66} height={48} priority className="h-[48px] w-[66px] shrink-0 object-contain" />
+      <a href="/dashboard" aria-label="TX EVENTS dashboard" className="flex h-[75px] w-[76px] shrink-0 flex-col items-start gap-0 pt-[6px] pb-[9px] pl-[10px]">
+        <TxBrandMark width={66} height={60} />
       </a>
       <nav className="dashboard-nav mt-2 flex-1 overflow-y-auto px-[14px] pb-5">
         {navGroups.map((group) => <div key={group.title} className="mb-3">
@@ -49,14 +49,14 @@ export function AdminShell({ children, activePage, showEventSwitcher = true }: {
     <div className="lg:pl-[264px]">
       <header className="dashboard-topbar">
         <div className="toolbar-left">
-          <a href="/dashboard" aria-label="TX EVENTS dashboard" className="mobile-brand"><Image src="/images/logo.png" alt="TX EVENTS" width={66} height={48} className="h-[36px] w-[48px] object-contain"/></a>
+          <a href="/dashboard" aria-label="TX EVENTS dashboard" className="mobile-brand"><TxBrandMark width={48} height={36}/></a>
           {showEventSwitcher && <button className="event-switcher" type="button"><span className="current-event-dot" aria-hidden="true"/><span className="event-label-group"><span className="current-event-label">Current event</span><span className="current-event-name">Future Founders Summit 2026</span></span><svg aria-hidden="true" className="event-chevron" viewBox="0 0 16 16" fill="none"><path d="m3.5 6 4.5 4 4.5-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg></button>}
           <ToolbarSearch />
         </div>
         <div className="toolbar-actions">
           <button className="toolbar-icon-button" aria-label="Help" type="button"><svg aria-hidden="true" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7.3" stroke="currentColor" strokeWidth="1.5"/><path d="M6.9 6.6a2.2 2.2 0 1 1 3.7 1.6c-1 .9-1.6 1.2-1.6 2.4M9 13.2h.01" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></button>
           <button className="toolbar-icon-button notification-button" aria-label="Notifications" type="button"><svg aria-hidden="true" viewBox="0 0 18 18" fill="none"><path d="M14.2 6.9a5.2 5.2 0 0 0-10.4 0c0 6-2 6-2 7.2h14.4c0-1.2-2-1.2-2-7.2ZM7 16h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg><i aria-hidden="true"/></button>
-          <div className="profile-card"><span className="profile-avatar">SM</span><span className="profile-label"><b>Sara Mahmoud</b><small>Organizer owner</small></span></div>
+          <div className="profile-card"><span className="profile-avatar">NM</span><span className="profile-label"><b>Nada Mohamed</b><small>Organizer owner</small></span></div>
         </div>
       </header>
       <div className="mx-auto max-w-[1600px] px-[15px] pb-10 pt-6 sm:px-6 lg:px-8">{children}</div>

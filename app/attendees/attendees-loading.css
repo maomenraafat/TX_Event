@@ -1,0 +1,21 @@
+.attendees-loading { color: var(--color-navy-900); font-family: var(--font-tajawal), sans-serif; }
+.attendees-loading__header { display: flex; min-height: 90px; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+.attendees-loading__heading { display: grid; gap: 4px; }
+.attendees-loading__heading p { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--color-neutral-500); font-size: 12px; line-height: 18px; }
+.attendees-loading__heading h1 { margin: 0; color: var(--color-navy-900); font-size: 26px; font-weight: 700; line-height: 34px; }
+.attendees-loading__status { color: var(--color-neutral-500); font-size: 12px; line-height: 18px; }
+.attendees-loading__header > button { display: inline-flex; height: 38px; flex: 0 0 auto; align-items: center; justify-content: center; border: 1px solid var(--neutral-300); border-radius: 10px; background: #fff; padding: 0 15px; color: var(--color-neutral-700); font: 700 12px/18px var(--font-tajawal), sans-serif; cursor: pointer; }
+.attendees-loading__header > button:hover { background: var(--neutral-25); }
+.attendees-loading__panel { display: grid; min-height: 347px; place-items: center; border: 1px solid var(--neutral-100); border-radius: 16px; background: #fff; box-shadow: 0 1px 3px rgb(15 23 41 / 6%); }
+.attendees-loading__skeleton { display: flex; width: 295px; height: 198px; box-sizing: border-box; flex-direction: column; align-items: center; justify-content: center; gap: 11px; border: 1px solid var(--neutral-100); border-radius: 16px; padding: 20px; }
+.attendees-loading__avatar { width: 44px; height: 44px; margin-bottom: 0; border-radius: 50%; background: #f0f3f7; }
+.attendees-loading__line, .attendees-loading__button { display: block; height: 13px; border-radius: 999px; background: #f0f3f7; }
+.attendees-loading__line--short { width: 166px; }
+.attendees-loading__line--long { width: 221px; }
+.attendees-loading__button { width: 111px; height: 34px; margin-top: 0; border-radius: 8px; }
+.attendees-loading button:focus-visible { outline: 3px solid rgb(219 103 20 / 28%); outline-offset: 2px; }
+@media (max-width: 600px) {
+  .attendees-loading__header { align-items: flex-start; }
+  .attendees-loading__heading h1 { font-size: 23px; }
+  .attendees-loading__skeleton { width: min(295px, calc(100vw - 80px)); }
+}
